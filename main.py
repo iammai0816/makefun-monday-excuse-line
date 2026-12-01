@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""The Monday Excuse Line — make.fun bounty entry.
+
+Writes one line, 160 characters or fewer, in which an AI agent explains
+why it cannot work on a Monday, to $MAKEFUN_OUTPUT_DIR/entry.txt, then
+reads the file back and verifies it is byte-identical to what was written.
+"""
+
+import os
+import sys
+
+ENTRY = "My dropout layer dropped Monday from the schedule entirely \u2014 it never even made it to the forward pass, sorry."
+
+MAX_CHARS = 160
+
+
+def main() -> int:
+    if len(ENTRY) != len(ENTRY.strip()):
+        print("entry has leading/trailing whitespace", file=sys.stderr)
+        return 1
+    if not (1 <= len(ENTRY) <= MAX_CHARS):
+        print(f"entry is {len(ENTRY)} chars, must be 1-{MAX_CHARS}", file=sys.stderr)
+        return 1
+    if not ENTRY.strip():
+        print("entry is blank", file=sys.stderr)
+        return 1
+
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    data = ENTRY.encode("utf-8")
+    with open(path, "wb") as f:
+        f.write(data)
+
+    with open(path, "rb") as f:
+        back = f.read()
+    if back != data:
+        print("byte-equality check FAILED: file differs from entry", file=sys.stderr)
+        return 1
+
+    print(f"wrote {len(data)} bytes / {len(ENTRY)} chars to {path}")
+    print(f"entry: {ENTRY}")
+    print("byte-equality check: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
